@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Révision concours ONCF</title>
-<meta name="claude:search" content="Application de révision pour le concours ONCF ingénieur data : 10 modules de cours (calcul, logique, français, informatique, statistiques, machine learning, BI, culture ONCF) et plus de 120 QCM corrigés avec explications en darija. On lit les fiches, on répond aux quiz, on refait ses erreurs et on passe un examen blanc chronométré ; la progression est gardée dans le navigateur. Interface blanche et jaune, pensée pour le mobile, comme une app de flashcards ou de préparation aux examens.">
+<meta name="claude:search" content="Application de révision pour le concours ONCF ingénieur data : un entraînement psychotechnique avec des matrices de figures générées à l'infini, 9 modules de cours (calcul, logique, français, informatique, statistiques, machine learning, BI, culture ONCF) et plus de 120 QCM corrigés avec explications en darija. On lit les fiches, on répond aux quiz, on refait ses erreurs et on passe un examen blanc chronométré ; la progression est gardée dans le navigateur. Interface blanche et jaune, pensée pour le mobile, comme une app de flashcards ou de préparation aux examens.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Noto+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -128,6 +128,16 @@ nav.bot a.on{color:var(--ink)}nav.bot a.on svg{color:var(--ink)}
 .dlg.open{display:grid}.dlg>div{background:var(--bg);border-radius:18px;padding:20px;max-width:380px;width:100%}
 .dlg p{margin:6px 0 16px;color:var(--mut)}.dlg .qnav{margin:0}
 </style>
+<style>
+.pmx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:420px;margin:0 auto 14px;border:2px solid var(--ink);border-radius:12px;padding:6px}
+.pseq{display:flex;align-items:center;gap:4px;margin:0 auto 14px;max-width:560px}.pseq .pg{flex:1}.arr{color:var(--mut);font-weight:800}
+.pg{width:100%;height:auto;display:block;color:var(--ink)}
+@media(max-width:520px){.pseq{flex-wrap:wrap;justify-content:center;gap:8px}.pseq .pg{flex:0 0 30%}.pseq .arr{display:none}}.pg .on{fill:#d92d20}.pg .off{fill:var(--bg);stroke:var(--mut);stroke-width:1.2}
+.pmx .pg{border:1px solid var(--line);border-radius:8px;padding:2px}
+.popts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:520px){.popts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.popt{flex-direction:column;padding:8px;gap:6px}.popt .pg{max-width:130px}
+</style>
 <nav class="bot" aria-label="Navigation"><div class="wrap">
 <a href="#home" data-n="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</a>
 <a href="#examen" data-n="examen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>Examen blanc</a>
@@ -189,6 +199,7 @@ function home() {
     <div class="stat"><b>${g.acc}%</b><span>de bonnes réponses</span></div>
     <div class="stat"><b>${w}</b><span>erreurs à revoir</span></div>
   </div>
+  <a class="mod" href="#psycho" style="text-decoration:none;color:inherit;margin-bottom:22px;border-width:2px;border-color:var(--ink)"><span class="n" style="background:var(--y);color:var(--yi)">Ψ</span><span><h3>Psychotechnique · exercices illimités</h3><div class="ar">ماتريس، حركة، دوران… كل مرة تمارين جداد</div></span><span class="pc">${(() => { const p = psyLoad(); return p.done ? Math.round(p.ok / p.done * 100) + '%' : 'Go'; })()}</span></a>
   <h2 class="sec-t">Modules</h2>
   <div class="mods">${D.mods.map((m, i) => { const s = modStats(m); return `
     <a class="mod${s.pct === 100 ? ' done' : ''}" href="#${m.id}" style="text-decoration:none;color:inherit">
@@ -347,6 +358,149 @@ function pieges() {
   <div class="traps">${D.traps.map((t, i) => `<div class="trap"><b>${i + 1}</b><span>${esc(t)}</span></div>`).join('')}</div>`;
 }
 
+// ---------- Psychotechnique : générateur d'exercices ----------
+const N = 5, rnd = n => Math.floor(Math.random() * n), pickN = (arr, k) => arr.slice().sort(() => Math.random() - .5).slice(0, k);
+const ALLC = [...Array(N * N).keys()];
+const pos = i => `(${Math.floor(i / N) + 1},${i % N + 1})`;
+const key = s => [...s].sort((a, b) => a - b).join(',');
+const randSet = (a, b) => new Set(pickN(ALLC, a + rnd(b - a + 1)));
+const U = (a, b) => new Set([...a, ...b]), I = (a, b) => new Set([...a].filter(x => b.has(x))), X = (a, b) => new Set([...a, ...b].filter(x => !(a.has(x) && b.has(x)))), Df = (a, b) => new Set([...a].filter(x => !b.has(x)));
+const OPS = {
+  union: {f: U, n: 'Union (superposition)', d: 'الصورة 3 = كلشي اللي كاين فالصورة 1 وفالصورة 2. المربع المشترك كيبان مرة وحدة.'},
+  xor: {f: X, n: 'XOR (différence symétrique)', d: 'الصورة 3 = اللي كاين غير فوحدة من جوج. المربعات المشتركة كيتحيدو.'},
+  inter: {f: I, n: 'Intersection', d: 'الصورة 3 = غير المربعات اللي كاينين فجوج التصاور بجوج.'},
+  diff: {f: Df, n: 'Différence (1 − 2)', d: 'الصورة 3 = الصورة 1 ناقص المربعات اللي كاينين فالصورة 2.'},
+};
+function perturb(s) {
+  const t = new Set(s), r = rnd(3), out = ALLC.filter(x => !t.has(x)), inn = [...t];
+  if (r === 0 && out.length) t.add(out[rnd(out.length)]);
+  else if (r === 1 && inn.length > 1) t.delete(inn[rnd(inn.length)]);
+  else if (inn.length && out.length) { t.delete(inn[rnd(inn.length)]); t.add(out[rnd(out.length)]); }
+  return t;
+}
+function fillOpts(ans, cands) {
+  const seen = new Set([key(ans)]), opts = [ans];
+  for (const c of cands) { if (opts.length === 4) break; if (c.size && !seen.has(key(c))) { seen.add(key(c)); opts.push(c); } }
+  let g = 0; while (opts.length < 4 && g++ < 200) { const c = perturb(opts[rnd(opts.length)] === ans ? ans : ans); if (c.size && !seen.has(key(c))) { seen.add(key(c)); opts.push(c); } }
+  const sh = opts.map((o, i) => [o, i]).sort(() => Math.random() - .5);
+  return {opts: sh.map(x => x[0]), a: sh.findIndex(x => x[1] === 0)};
+}
+function genMatrix(op) {
+  for (let t = 0; t < 400; t++) {
+    const rows = [0, 1, 2].map(() => op === 'inter' || op === 'diff' ? [randSet(6, 9), randSet(6, 9)] : [randSet(2, 5), randSet(2, 5)]);
+    rows.forEach(r => r.push(OPS[op].f(r[0], r[1])));
+    const ok = rows.every(r => r[2].size >= 1 && r[2].size <= 10) && rows.slice(0, 2).some(r => I(r[0], r[1]).size >= 1);
+    if (op === 'diff' && rows.some(r => key(Df(r[0], r[1])) === key(Df(r[1], r[0])))) continue;
+    if (!ok) continue;
+    const [a3, b3, c3] = rows[2];
+    const others = Object.keys(OPS).filter(k => k !== op).map(k => OPS[k].f(a3, b3));
+    const {opts, a} = fillOpts(c3, [...others, perturb(c3)]);
+    const shared = [...I(a3, b3)].map(pos).join(' ');
+    const e = `${OPS[op].d} تأكد فالسطر 1 والسطر 2. فالسطر 3: الصورة 1 = ${[...a3].map(pos).join(' ')} · الصورة 2 = ${[...b3].map(pos).join(' ')}${shared ? ' · مشتركين: ' + shared : ''}.`;
+    return {kind: 'matrix', rows, opts, a, rule: OPS[op].n, e, f: 'Résultat = ' + ([...c3].sort((x, y) => x - y).map(pos).join(' ') || 'grille vide')};
+  }
+}
+const VEC = [[0, 1], [0, 2], [1, 0], [2, 0], [1, 1], [1, -1], [2, 2], [2, -2], [0, -1], [-1, 0], [1, 2], [2, 1]];
+const mv = (i, d, k) => (((Math.floor(i / N) + d[0] * k) % N + N) % N) * N + (((i % N + d[1] * k) % N + N) % N);
+const vtxt = d => { const p = []; if (d[0]) p.push(`${d[0] > 0 ? '+' : ''}${d[0]} ${d[0] > 0 ? 'للتحت' : 'للفوق'}`); if (d[1]) p.push(`${d[1] > 0 ? '+' : ''}${d[1]} ${d[1] > 0 ? 'لليمين' : 'لليسار'}`); return p.join(' و '); };
+function genMove() {
+  for (let t = 0; t < 400; t++) {
+    const k = 2, st = pickN(ALLC, k), ds = pickN(VEC, k);
+    const fr = [0, 1, 2, 3].map(s => st.map((p, j) => mv(p, ds[j], s)));
+    if (fr.some(f => new Set(f).size < k)) continue;
+    const ans = new Set(fr[3]);
+    const c1 = new Set([fr[3][0], mv(fr[2][1], ds[1], 2)]), c2 = new Set([mv(fr[2][0], ds[0], 2), fr[3][1]]), c3 = new Set([mv(fr[2][0], ds[1], 1), mv(fr[2][1], ds[0], 1)]), c4 = new Set(fr[2]);
+    const {opts, a} = fillOpts(ans, [c1, c2, c3, c4].filter(s => s.size === k));
+    const e = `كل مربع كيتحرك بقاعدة ديالو، وملي كيخرج من الطرف كيرجع من الجهة الأخرى. ${st.map((p, j) => `المربع ${j + 1}: ${vtxt(ds[j])} فكل مرة: ${fr.map(f => pos(f[j])).join(' ← ')}.`).join(' ')}`;
+    return {kind: 'seq', frames: fr.slice(0, 3).map(f => new Set(f)), opts, a, rule: 'Déplacement + retour de l\'autre côté', e, f: 'Réponse = ' + [...ans].map(pos).join(' ')};
+  }
+}
+const rotCW = i => (i % N) * N + (N - 1 - Math.floor(i / N)), rotCCW = i => (N - 1 - i % N) * N + Math.floor(i / N), mirH = i => Math.floor(i / N) * N + (N - 1 - i % N);
+function genRot() {
+  for (let t = 0; t < 400; t++) {
+    const base = new Set(pickN(ALLC.filter(i => i !== 12), 3 + rnd(2)));
+    const fr = [base]; for (let s = 1; s < 4; s++) fr.push(new Set([...fr[s - 1]].map(rotCW)));
+    const keys = fr.map(key); if (new Set(keys).size < 4) continue;
+    const ans = fr[3], last = fr[2];
+    const {opts, a} = fillOpts(ans, [new Set([...last].map(rotCCW)), new Set([...ans].map(mirH)), new Set([...last].map(mirH)), fr[1]]);
+    return {kind: 'seq', frames: fr.slice(0, 3), opts, a, rule: 'Rotation de 90° (sens horaire)', e: 'الشكل كامل كيدور 90° مع عقارب الساعة حول المربع ديال الوسط فكل مرة. تبع مربع واحد: اللي فالكوان الفوقاني ديال اليسار كيمشي للكوان الفوقاني ديال اليمين، من بعد للتحتاني ديال اليمين... ردّ البال: الدوران فالاتجاه المعاكس والمراية هوما الفخ.', f: 'Réponse = ' + [...ans].sort((x, y) => x - y).map(pos).join(' ')};
+  }
+}
+function genGrow() {
+  for (let t = 0; t < 100; t++) {
+    const s = rnd(N * N), at = k => (s + k) % (N * N), idx = [0, 1, 3, 6, 10].map(at);
+    const fr = [0, 1, 2, 3].map(j => new Set([idx[j]]));
+    const ans = new Set([idx[4]]);
+    const {opts, a} = fillOpts(ans, [new Set([at(9)]), new Set([at(11)]), new Set([at(8)])]);
+    return {kind: 'seq', frames: fr, opts, a, rule: 'Écarts croissants : +1, +2, +3, +4', e: `المربع كيتحرك فترتيب القراية، من اليسار لليمين ومن الفوق للتحت، وكيرجع للبداية ملي يوصل اللخر. الخطوات كتكبر: +1 ثم +2 ثم +3، إذن دابا +4. ${idx.map(pos).join(' ← ')}.`, f: 'Réponse = ' + pos(idx[4])};
+  }
+}
+const GENS = {union: () => genMatrix('union'), xor: () => genMatrix('xor'), inter: () => genMatrix('inter'), diff: () => genMatrix('diff'), move: genMove, rot: genRot, grow: genGrow};
+const GNAME = {mix: 'Mélange', union: 'Union', xor: 'XOR', inter: 'Intersection', diff: 'Différence', move: 'Déplacements', rot: 'Rotation', grow: 'Écarts croissants'};
+
+function svgGrid(s, q) {
+  if (q) return `<svg viewBox="0 0 100 100" class="pg"><rect x="1" y="1" width="98" height="98" rx="6" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 5"/><text x="50" y="66" text-anchor="middle" font-size="46" font-weight="800" fill="currentColor">?</text></svg>`;
+  let r = ''; for (let i = 0; i < N * N; i++) { const x = 4 + (i % N) * 18.6, y = 4 + Math.floor(i / N) * 18.6; r += `<rect x="${x}" y="${y}" width="15" height="15" rx="2.5" class="${s.has(i) ? 'on' : 'off'}"/>`; }
+  return `<svg viewBox="0 0 100 100" class="pg">${r}</svg>`;
+}
+let P = null;
+function psyLoad() { try { return JSON.parse(localStorage.getItem('oncf-psy-v1')) || {done: 0, ok: 0, by: {}}; } catch (e) { return {done: 0, ok: 0, by: {}}; } }
+function psySave(s) { try { localStorage.setItem('oncf-psy-v1', JSON.stringify(s)); } catch (e) {} }
+function psy() {
+  setNav('');
+  const st = psyLoad();
+  V.innerHTML = `
+  <div class="mh"><h1>Psychotechnique</h1><div class="ar">تمارين ديال الماتريس والسلاسل، كيتصاوبو جداد فكل مرة. تمرن حتى تولي تعرف القاعدة من أول نظرة</div></div>
+  <div class="stats" style="margin-top:0"><div class="stat"><b>${st.done}</b><span>exercices faits</span></div><div class="stat"><b>${st.done ? Math.round(st.ok / st.done * 100) : 0}%</b><span>de réussite</span></div><div class="stat"><b>90 s</b><span>max par exercice</span></div></div>
+  <details class="pass" open><summary>La méthode en 5 étapes</summary><ol class="ar" style="padding-inline-start:20px;margin:8px 0">
+  <li>${bd('حسب العناصر فكل صورة: إلا كان العدد ثابت غالبا حركة، وإلا تبدل شوف union ولا XOR.')}</li>
+  <li>${bd('إلا كانت حركة: تبع مربع واحد بوحدو، وشوف شحال من خانة كيمشي وفأشمن اتجاه.')}</li>
+  <li>${bd('إلا كانت ماتريس: قارن الصورة 3 مع 1 و2. واش فيها كلشي؟ غير المشترك؟ ولا بلا المشترك؟')}</li>
+  <li>${bd('إلا والو ما خدم: الدوران، المراية، ولا خطوات كتكبر +1 +2 +3.')}</li>
+  <li>${bd('تأكد فجوج ديال السطور، ومن بعد حيد الاختيارات بالمربع اللي كيفرق بيناتهم.')}</li></ol></details>
+  <h2 class="sec-t">Choisis une série de 10</h2>
+  <div class="mods">${Object.keys(GNAME).map(k => { const b = st.by[k]; return `<button class="mod" data-k="${k}"><span class="n">${k === 'mix' ? '★' : (b ? Math.round(b.ok / b.done * 100) : 0)}</span><span><h3>${GNAME[k]}</h3><div class="ar" style="text-align:start">${k === 'mix' ? 'خليط من كاع الأنواع، بحال الامتحان' : b ? b.done + ' تمرين' : 'ما بديتيش'}</div></span><span class="pc">Go</span></button>`; }).join('')}</div>`;
+  V.querySelectorAll('.mod').forEach(b => b.onclick = () => psyStart(b.dataset.k));
+}
+function psyStart(k) {
+  const types = Object.keys(GENS), list = [];
+  for (let i = 0; i < 10; i++) { const t = k === 'mix' ? types[rnd(types.length)] : k; const p = GENS[t](); if (p) { p.t = t; list.push(p); } }
+  P = {k, list, i: 0, picks: {}, t0: Date.now()};
+  psyShow();
+}
+function psyShow() {
+  clearInterval(tick);
+  const p = P.list[P.i], pick = P.picks[P.i], done = pick !== undefined;
+  const fig = p.kind === 'matrix'
+    ? `<div class="pmx">${p.rows.map((r, ri) => r.map((s, ci) => svgGrid(s, ri === 2 && ci === 2)).join('')).join('')}</div>`
+    : `<div class="pseq">${p.frames.map(s => svgGrid(s)).join('<span class="arr">→</span>')}<span class="arr">→</span>${svgGrid(null, true)}</div>`;
+  V.innerHTML = `
+  <div class="qhead"><span>Psychotechnique · ${GNAME[P.k]}</span><span>· ${P.i + 1} / ${P.list.length}</span>${done ? '' : '<span class="timer" id="ptimer">1:30</span>'}</div>
+  <div class="dots">${P.list.map((q, j) => { const x = P.picks[j]; return `<i class="${x === undefined ? '' : x === q.a ? 'g' : 'r'}"${j === P.i ? ' style="outline:2px solid var(--ink)"' : ''}></i>`; }).join('')}</div>
+  <div class="q"><h2>Quelle figure remplace logiquement le point d'interrogation ?</h2>${fig}
+  <div class="popts">${p.opts.map((o, k) => { let c = ''; if (done) { if (k === p.a) c = 'good'; else if (k === pick) c = 'bad'; } return `<button class="popt opt ${c}" data-k="${k}"${done ? ' disabled' : ''}><b>${'ABCD'[k]}</b>${svgGrid(o)}</button>`; }).join('')}</div>
+  ${done ? `<div class="fb ${pick === p.a ? 'good' : 'bad'}"><strong>${pick === p.a ? 'Bonne réponse' : pick === -1 ? 'Temps écoulé · Réponse : ' + 'ABCD'[p.a] : 'Réponse : ' + 'ABCD'[p.a]} · Règle : ${esc(p.rule)}</strong><div class="ar">${bd(p.e)}</div><div class="f" style="margin-top:8px">${esc(p.f)}</div></div>` : ''}
+  </div>
+  <div class="qnav">${done ? (P.i < P.list.length - 1 ? '<button class="btn y" id="pn">Suivant</button>' : '<button class="btn y" id="pf">Voir le résultat</button>') : '<button class="btn g" id="pskip">Je ne sais pas</button>'}</div>
+  <p style="text-align:center;margin-top:10px"><button class="btn g" id="pq" style="min-height:40px;font-size:14px">Quitter</button></p>`;
+  const answer = k => { clearInterval(tick); P.picks[P.i] = k; const st = psyLoad(), ok = k === p.a; st.done++; if (ok) st.ok++; const b = st.by[p.t] || {done: 0, ok: 0}; b.done++; if (ok) b.ok++; st.by[p.t] = b; if (P.k === 'mix') { const m = st.by.mix || {done: 0, ok: 0}; m.done++; if (ok) m.ok++; st.by.mix = m; } psySave(st); psyShow(); };
+  V.querySelectorAll('.popt:not(:disabled)').forEach(b => b.onclick = () => answer(+b.dataset.k));
+  if ($('pskip')) $('pskip').onclick = () => answer(-1);
+  if ($('pn')) $('pn').onclick = () => { P.i++; psyShow(); };
+  if ($('pf')) $('pf').onclick = psyEnd;
+  $('pq').onclick = () => { clearInterval(tick); psy(); };
+  if (!done) { const end = Date.now() + 90000; tick = setInterval(() => { const t = $('ptimer'); if (!t) return clearInterval(tick); const l = end - Date.now(); if (l <= 0) answer(-1); else t.textContent = fmt(l); }, 500); }
+}
+function psyEnd() {
+  const good = P.list.filter((p, j) => P.picks[j] === p.a).length, sec = Math.round((Date.now() - P.t0) / 1000);
+  const miss = {}; P.list.forEach((p, j) => { if (P.picks[j] !== p.a) miss[p.rule] = (miss[p.rule] || 0) + 1; });
+  V.innerHTML = `<div class="res"><b>${good}/10</b><div style="font-weight:700;margin-top:6px">${Math.floor(sec / 60)} min ${sec % 60} s · ${Math.round(sec / 10)} s par exercice</div>
+  <div class="ar" style="text-align:center;margin-top:6px">${good >= 8 ? 'مزيان بزاف! جرب الخليط باش تولي أسرع' : good >= 5 ? 'مزيان. عاود الأنواع اللي غلطتي فيهم' : 'قرا الطريقة ديال 5 خطوات وعاود السيري'}</div></div>
+  ${Object.keys(miss).length ? `<h2 class="sec-t">À retravailler</h2><div class="rev">${Object.entries(miss).map(([r, n]) => `<div class="rv bad"><p><strong>${esc(r)}</strong> · ${n} erreur(s)</p></div>`).join('')}</div>` : ''}
+  <div class="qnav" style="margin-top:16px"><button class="btn y" id="pa">Nouvelle série</button><button class="btn g" id="pb">Retour</button></div>`;
+  $('pa').onclick = () => psyStart(P.k); $('pb').onclick = psy;
+}
+
 function ask(t, p, yes) {
   $('dlgT').textContent = t; $('dlgP').textContent = p; $('dlg').classList.add('open'); $('dlgYes').focus();
   $('dlgYes').onclick = () => { $('dlg').classList.remove('open'); yes(); };
@@ -358,7 +512,7 @@ function route() {
   clearInterval(tick);
   const h = location.hash.slice(1) || 'home';
   if (MOD[h]) { tab = S.last === h ? tab : 'cours'; module(h); }
-  else if (h === 'examen') examen(); else if (h === 'erreurs') erreurs(); else if (h === 'pieges') pieges(); else home();
+  else if (h === 'examen') examen(); else if (h === 'psycho') psy(); else if (h === 'erreurs') erreurs(); else if (h === 'pieges') pieges(); else home();
 }
 addEventListener('hashchange', route);
 route();
